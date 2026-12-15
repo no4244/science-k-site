@@ -27,7 +27,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 <div style="font-family:'Noto Sans KR',sans-serif;color:#12262B;background:#F6F8F7;line-height:1.6">
 <header style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 5vw;background:#0F2E33;color:#fff">
 <strong style="font-size:20px;letter-spacing:.02em">Science-K 과학학원</strong>
-<nav style="display:flex;flex-wrap:wrap;gap:20px;font-size:15px"><a href="#about" style="color:#fff">학원 소개</a><a href="#course" style="color:#fff">교육과정</a><a href="#winter" style="color:#fff">겨울방학 특강</a><a href="#notice" style="color:#fff">특강·행사</a><a href="#media" style="color:#fff">소개영상·소식</a><a href="#contact" style="color:#fff">상담 신청</a><a href="#map" style="color:#fff">오시는 길</a></nav>
+<nav style="display:flex;flex-wrap:wrap;gap:20px;font-size:15px"><a href="#about" style="color:#fff">학원 소개</a><a href="#course" style="color:#fff">교육과정</a><a href="#winter" style="color:#fff">겨울방학 특강</a><a href="#notice" style="color:#fff">특강·행사</a><a href="#blog" style="color:#fff">블로그 소식</a><a href="#media" style="color:#fff">소개영상·소식</a><a href="#contact" style="color:#fff">상담 신청</a><a href="#map" style="color:#fff">오시는 길</a></nav>
 </header>
 <section class="hero" style="color:#fff;padding:72px 5vw 88px">
 <div style="max-width:1100px;margin:0 auto">
@@ -120,6 +120,14 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 <p style="margin:24px 0 0;color:#3F5A5E">수강 신청과 문의는 <a href="#contact">상담 신청</a> 또는 전화 <a href="tel:0632228198">063-222-8198</a>로 해 주세요.</p>
 </div>
 </section>
+<section id="blog" style="padding:72px 5vw;background:#fff">
+<div style="max-width:1100px;margin:0 auto">
+<h2 style="margin:0 0 8px;font-size:32px">학원 블로그 최근 글</h2>
+<p style="margin:0 0 32px;color:#3F5A5E">수업 소식과 입시 정보를 블로그에서 전해 드립니다.</p>
+<div id="blogList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px"></div>
+<p style="margin:24px 0 0"><a href="https://blog.naver.com/science-k" target="_blank" rel="noopener" style="font-weight:700">네이버 블로그에서 더 보기 →</a></p>
+</div>
+</section>
 <section id="media" style="padding:72px 5vw;background:#E8F1EF">
 <div style="max-width:1100px;margin:0 auto">
 <h2 style="margin:0 0 8px;font-size:32px">소개 영상과 학원 소식</h2>
@@ -154,5 +162,34 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 </div>
 <a class="callfab" href="tel:0632228198" aria-label="전화 상담 063-222-8198">전화 상담</a>
 
+<script>
+(function () {
+  var box = document.getElementById("blogList");
+  function card(it) {
+    var a = document.createElement("a");
+    a.href = it.link; a.target = "_blank"; a.rel = "noopener";
+    a.style.cssText = "display:block;background:#F6F8F7;border:1px solid #DCE5E3;border-radius:12px;overflow:hidden;color:#12262B;text-decoration:none";
+    if (it.image) {
+      var im = document.createElement("img");
+      im.src = it.image; im.alt = ""; im.loading = "lazy";
+      im.style.cssText = "width:100%;height:150px;object-fit:cover;display:block";
+      a.appendChild(im);
+    }
+    var d = document.createElement("div"); d.style.padding = "16px 18px";
+    var meta = document.createElement("p");
+    var dt = new Date(it.date);
+    meta.textContent = (it.category ? it.category + " · " : "") + (isNaN(dt) ? "" : dt.getFullYear() + "." + (dt.getMonth() + 1) + "." + dt.getDate());
+    meta.style.cssText = "margin:0 0 6px;font-size:13px;color:#0A5A59;font-weight:700";
+    var t = document.createElement("h3"); t.textContent = it.title; t.style.cssText = "margin:0 0 6px;font-size:17px;line-height:1.4";
+    var p = document.createElement("p"); p.textContent = it.summary; p.style.cssText = "margin:0;font-size:14px;color:#3F5A5E";
+    d.appendChild(meta); d.appendChild(t); d.appendChild(p); a.appendChild(d);
+    return a;
+  }
+  fetch("/api/blog").then(function (r) { return r.json(); }).then(function (j) {
+    if (!j.items || !j.items.length) { box.parentNode.parentNode.style.display = "none"; return; }
+    j.items.slice(0, 3).forEach(function (it) { box.appendChild(card(it)); });
+  }).catch(function () { box.parentNode.parentNode.style.display = "none"; });
+})();
+</script>
 </body>
 </html>
